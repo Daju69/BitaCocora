@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biografía y Portafolio Profesional</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        steelblue: {
+                            50: '#f2f7fb',
+                            100: '#e1edf6',
+                            200: '#c8dfef',
+                            300: '#a1c9e4',
+                            400: '#74add6',
+                            500: '#4682B4', // Azul Acero Principal
+                            600: '#396b96',
+                            700: '#2f567a',
+                            800: '#294865',
+                            900: '#253d55',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para el modo edición */
+        body.edit-mode-active [data-editable="true"] {
+            outline: 2px dashed #4682B4;
+            outline-offset: 4px;
+            border-radius: 6px;
+            background-color: rgba(70, 130, 180, 0.04);
+            transition: all 0.2s ease;
+            cursor: text;
+        }
+        body.edit-mode-active [data-editable="true"]:focus {
+            outline: 2px solid #4682B4;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(70, 130, 180, 0.15);
+        }
+        .edit-only {
+            display: none !important;
+        }
+        body.edit-mode-active .edit-only {
+            display: inline-flex !important;
+        }
+        body.edit-mode-active .edit-only-block {
+            display: block !important;
+        }
+        .edit-only-block {
+            display: none !important;
+        }
+        /* Animación suave para notificaciones */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-steelblue-500 selection:text-white">
+
+    <!-- Barra de Navegación Fija (Sticky) -->
+    <header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo / Iniciales -->
+                <a href="#inicio" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-lg bg-steelblue-500 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-steelblue-600 transition-colors">
+                        <span data-editable="true" id="nav-initials">TN</span>
+                    </div>
+                    <span class="font-bold text-slate-900 tracking-tight text-lg hidden sm:block" data-editable="true" id="nav-brand">Tu Nombre</span>
+                </a>
+
+                <!-- Enlaces de Navegación Desktop -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#inicio" class="text-sm font-medium text-slate-600 hover:text-steelblue-500 transition-colors">Inicio</a>
+                    <a href="#biografia" class="text-sm font-medium text-slate-600 hover:text-steelblue-500 transition-colors">Biografía</a>
+                    <a href="#logros" class="text-sm font-medium text-slate-600 hover:text-steelblue-500 transition-colors">Logros</a>
+                    <a href="#investigaciones" class="text-sm font-medium text-slate-600 hover:text-steelblue-500 transition-colors">Investigaciones</a>
+                    <a href="#contacto" class="text-sm font-medium text-slate-600 hover:text-steelblue-500 transition-colors">Contacto</a>
+                </nav>
+
+                <!-- Botón Modo Edición y Menú Móvil -->
+                <div class="flex items-center gap-3">
+                    <button id="toggle-edit-btn" onclick="toggleEditMode()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold bg-steelblue-50 text-steelblue-600 border border-steelblue-200 hover:bg-steelblue-500 hover:text-white transition-all shadow-sm">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <span id="edit-btn-text">Modo Edición</span>
+                    </button>
+
+                    <!-- Botón menú móvil -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#inicio" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-steelblue-50 hover:text-steelblue-600">Inicio</a>
+            <a href="#biografia" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-steelblue-50 hover:text-steelblue-600">Biografía</a>
+            <a href="#logros" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-steelblue-50 hover:text-steelblue-600">Logros</a>
+            <a href="#investigaciones" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-steelblue-50 hover:text-steelblue-600">Investigaciones</a>
+            <a href="#contacto" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-steelblue-50 hover:text-steelblue-600">Contacto</a>
+        </div>
+    </header>
+
+    <!-- Barra de Herramientas Flotante del Modo Edición -->
+    <div id="edit-toolbar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex flex-wrap items-center justify-center gap-3 w-[95%] max-w-2xl">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-steelblue-300 mr-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Editando contenido</span>
+        </div>
+        <button onclick="openModal('modal-photo')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition-colors">
+            <i data-lucide="camera" class="w-3.5 h-3.5 text-steelblue-400"></i> Cambiar Foto
+        </button>
+        <button onclick="downloadUpdatedHTML()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-steelblue-500 hover:bg-steelblue-600 text-white shadow-sm transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar Web Actualizada
+        </button>
+        <button onclick="toggleEditMode()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-colors">
+            Salir
+        </button>
+    </div>
+
+    <!-- SECCIÓN 1: HERO / PRESENTACIÓN -->
+    <section id="inicio" class="relative overflow-hidden bg-white border-b border-slate-200/80 py-16 sm:py-24">
+        <!-- Decoración de fondo sutil en Azul Acero -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-steelblue-50 blur-3xl opacity-80"></div>
+            <div class="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-slate-100 blur-3xl opacity-70"></div>
+        </div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col-reverse lg:flex-row items-center justify-between gap-12">
+                
+                <!-- Texto Principal -->
+                <div class="flex-1 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-steelblue-50 border border-steelblue-200 text-steelblue-700 text-xs sm:text-sm font-semibold mb-6">
+                        <span class="w-2 h-2 rounded-full bg-steelblue-500"></span>
+                        <span data-editable="true">Investigador • Profesional • Innovador</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+                        Hola, soy <span class="text-steelblue-500" data-editable="true">Tu Nombre Completo</span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8" data-editable="true">
+                        Apasionado por el aprendizaje continuo, la resolución de problemas complejos y el desarrollo de proyectos con impacto real. Aquí comparto mi trayectoria, experiencias personales, logros y las investigaciones en las que trabajo actualmente.
+                    </p>
+
+                    <!-- Botones de Acción (CTA) -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#investigaciones" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-steelblue-500 hover:bg-steelblue-600 text-white font-semibold shadow-md shadow-steelblue-500/20 transition-all">
+                            <span>Explorar Investigaciones</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#biografia" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold border border-slate-300 transition-all">
+                            <span>Conocer mi Historia</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Fotografía de Perfil / Avatar -->
+                <div class="relative group">
+                    <div class="w-56 h-56 sm:w-64 sm:h-64 lg:w-72 lg:h-72 rounded-3xl overflow-hidden border-4 border-white shadow-xl ring-4 ring-steelblue-500/20 bg-slate-100 relative">
+                        <img id="profile-avatar" src="https://placehold.co/600x600/4682B4/ffffff?text=Tu+Foto" alt="Foto de perfil" onerror="this.src='https://placehold.co/600x600/4682B4/ffffff?text=Perfil'" class="w-full h-full object-cover">
+                        
+                        <!-- Overlay para cambiar foto en modo edición -->
+                        <button onclick="openModal('modal-photo')" class="edit-only absolute inset-0 bg-slate-900/60 text-white flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                            <i data-lucide="camera" class="w-8 h-8"></i>
+                            <span class="text-sm font-semibold">Cambiar Fotografía</span>
+                        </button>
+                    </div>
+                    <!-- Tarjeta flotante decorativa -->
+                    <div class="hidden sm:flex items-center gap-3 bg-white px-4 py-3 rounded-2xl shadow-lg border border-slate-100 absolute -bottom-4 -left-6">
+                        <div class="w-10 h-10 rounded-xl bg-steelblue-500 text-white flex items-center justify-center">
+                            <i data-lucide="compass" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Enfoque actual</p>
+                            <p class="text-sm font-bold text-slate-800" data-editable="true">Ciencia & Tecnología</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: BIOGRAFÍA & EXPERIENCIAS PERSONALES -->
+    <section id="biografia" class="py-20 bg-slate-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Encabezado de Sección -->
+            <div class="max-w-3xl mb-14">
+                <span class="text-steelblue-500 font-bold tracking-wider uppercase text-xs sm:text-sm">Trayectoria & Vivencias</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2 mb-4" data-editable="true">Biografía y Experiencias Personales</h2>
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed" data-editable="true">
+                    Un recorrido por mi formación, los momentos que definieron mi vocación y las experiencias personales que han moldeado mi forma de ver el mundo y abordar cada reto.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Columna Izquierda: Historia Personal -->
+                <div class="lg:col-span-5 bg-white p-7 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-steelblue-50 text-steelblue-500 flex items-center justify-center mb-6">
+                        <i data-lucide="user-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-4" data-editable="true">Sobre Mí</h3>
+                    <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
+                        <p data-editable="true">
+                            Desde muy joven sentí una profunda curiosidad por entender cómo funcionan las cosas. Esta inquietud me llevó a combinar una sólida preparación técnica con una visión humana y práctica.
+                        </p>
+                        <p data-editable="true">
+                            A lo largo de mi camino he tenido la oportunidad de participar en equipos multidisciplinarios, liderar iniciativas comunitarias y superar desafíos que me enseñaron el valor de la resiliencia y el trabajo constante.
+                        </p>
+                        <p data-editable="true">
+                            Fuera del ámbito profesional, disfruto de la lectura, el intercambio de ideas y explorar nuevas herramientas que potencien la creatividad.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Línea de Tiempo (Timeline) -->
+                <div class="lg:col-span-7">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-slate-900">Hitos y Experiencias Clave</h3>
+                        <button onclick="openModal('modal-timeline')" class="edit-only items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-steelblue-500 text-white hover:bg-steelblue-600 transition-colors shadow-sm">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Agregar Hito
+                        </button>
+                    </div>
+
+                    <div id="timeline-container" class="relative border-l-2 border-steelblue-200 ml-3.5 space-y-8 pb-2">
+                        
+                        <!-- Item Timeline 1 -->
+                        <div class="relative pl-8 group timeline-item">
+                            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-steelblue-500 ring-4 ring-white shadow-sm"></span>
+                            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:border-steelblue-300 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-steelblue-50 text-steelblue-600" data-editable="true">2024 - Presente</span>
+                                    <button onclick="removeElement(this, '.timeline-item')" class="edit-only text-rose-500 hover:text-rose-700 p-1 rounded" title="Eliminar hito">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <h4 class="text-lg font-bold text-slate-900" data-editable="true">Investigador Principal / Rol Actual</h4>
+                                <p class="text-sm font-medium text-steelblue-600 mb-2" data-editable="true">Institución, Empresa o Proyecto Independiente</p>
+                                <p class="text-slate-600 text-sm leading-relaxed" data-editable="true">
+                                    Liderando líneas de investigación aplicada y desarrollando soluciones innovadoras. Experiencia clave en gestión de proyectos y divulgación de resultados.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Item Timeline 2 -->
+                        <div class="relative pl-8 group timeline-item">
+                            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-steelblue-400 ring-4 ring-white shadow-sm"></span>
+                            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:border-steelblue-300 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700" data-editable="true">2021 - 2023</span>
+                                    <button onclick="removeElement(this, '.timeline-item')" class="edit-only text-rose-500 hover:text-rose-700 p-1 rounded" title="Eliminar hito">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <h4 class="text-lg font-bold text-slate-900" data-editable="true">Experiencia Profesional y Trabajo de Campo</h4>
+                                <p class="text-sm font-medium text-steelblue-600 mb-2" data-editable="true">Organización / Colaboración Internacional</p>
+                                <p class="text-slate-600 text-sm leading-relaxed" data-editable="true">
+                                    Participación activa en proyectos de impacto social y tecnológico, fortaleciendo habilidades de análisis crítico y liderazgo colaborativo.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Item Timeline 3 -->
+                        <div class="relative pl-8 group timeline-item">
+                            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-300 ring-4 ring-white shadow-sm"></span>
+                            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:border-steelblue-300 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700" data-editable="true">2017 - 2021</span>
+                                    <button onclick="removeElement(this, '.timeline-item')" class="edit-only text-rose-500 hover:text-rose-700 p-1 rounded" title="Eliminar hito">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <h4 class="text-lg font-bold text-slate-900" data-editable="true">Formación Académica Superior</h4>
+                                <p class="text-sm font-medium text-steelblue-600 mb-2" data-editable="true">Universidad / Centro de Estudios</p>
+                                <p class="text-slate-600 text-sm leading-relaxed" data-editable="true">
+                                    Graduado con honores. Desarrollo de tesis enfocada en optimización de procesos y participación en grupos estudiantiles de investigación.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: LOGROS DESTACADOS -->
+    <section id="logros" class="py-20 bg-white border-y border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Encabezado y Botón Agregar -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+                <div class="max-w-2xl">
+                    <span class="text-steelblue-500 font-bold tracking-wider uppercase text-xs sm:text-sm">Reconocimientos & Metas</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2 mb-3" data-editable="true">Logros Destacados</h2>
+                    <p class="text-slate-600 text-base sm:text-lg" data-editable="true">
+                        Distinciones, certificaciones y metas alcanzadas que reflejan dedicación y excelencia.
+                    </p>
+                </div>
+                <button onclick="openModal('modal-achievement')" class="edit-only items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-steelblue-500 text-white hover:bg-steelblue-600 transition-colors shadow-sm self-start sm:self-auto">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Logro
+                </button>
+            </div>
+
+            <!-- Cuadrícula de Tarjetas de Logros -->
+            <div id="achievements-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Logro 1 -->
+                <div class="achievement-card bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-steelblue-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-xl bg-steelblue-500 text-white flex items-center justify-center shadow-sm">
+                                <i data-lucide="award" class="w-6 h-6"></i>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-steelblue-600 border border-steelblue-200" data-editable="true">2025</span>
+                                <button onclick="removeElement(this, '.achievement-card')" class="edit-only text-rose-500 hover:text-rose-700 p-1" title="Eliminar logro">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2" data-editable="true">Reconocimiento a la Innovación</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed" data-editable="true">
+                            Premiado por el desarrollo de una metodología eficiente aplicada a la resolución de problemas reales en el sector.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-2 text-xs font-medium text-slate-500">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5 text-steelblue-500"></i>
+                        <span data-editable="true">Congreso Nacional de Ciencia</span>
+                    </div>
+                </div>
+
+                <!-- Logro 2 -->
+                <div class="achievement-card bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-steelblue-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-xl bg-steelblue-500 text-white flex items-center justify-center shadow-sm">
+                                <i data-lucide="book-open" class="w-6 h-6"></i>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-steelblue-600 border border-steelblue-200" data-editable="true">2024</span>
+                                <button onclick="removeElement(this, '.achievement-card')" class="edit-only text-rose-500 hover:text-rose-700 p-1" title="Eliminar logro">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2" data-editable="true">Publicación de Artículo Científico</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed" data-editable="true">
+                            Autor principal de investigación indexada sobre nuevas tendencias y optimización de sistemas complejos.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-2 text-xs font-medium text-slate-500">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-steelblue-500"></i>
+                        <span data-editable="true">Revista Especializada</span>
+                    </div>
+                </div>
+
+                <!-- Logro 3 -->
+                <div class="achievement-card bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-steelblue-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-xl bg-steelblue-500 text-white flex items-center justify-center shadow-sm">
+                                <i data-lucide="trophy" class="w-6 h-6"></i>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-steelblue-600 border border-steelblue-200" data-editable="true">2023</span>
+                                <button onclick="removeElement(this, '.achievement-card')" class="edit-only text-rose-500 hover:text-rose-700 p-1" title="Eliminar logro">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2" data-editable="true">Beca de Excelencia y Liderazgo</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed" data-editable="true">
+                            Seleccionado entre más de 500 postulantes para representar al equipo en un programa intensivo de especialización.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-2 text-xs font-medium text-slate-500">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-steelblue-500"></i>
+                        <span data-editable="true">Programa Internacional</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 4: INVESTIGACIONES Y PROYECTOS ACTUALES -->
+    <section id="investigaciones" class="py-20 bg-slate-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Encabezado y Botón Agregar -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+                <div class="max-w-2xl">
+                    <span class="text-steelblue-500 font-bold tracking-wider uppercase text-xs sm:text-sm">Laboratorio de Ideas</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2 mb-3" data-editable="true">Investigaciones y Proyectos Actuales</h2>
+                    <p class="text-slate-600 text-base sm:text-lg" data-editable="true">
+                        Lo que estoy explorando, construyendo e investigando en este momento.
+                    </p>
+                </div>
+                <button onclick="openModal('modal-research')" class="edit-only items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-steelblue-500 text-white hover:bg-steelblue-600 transition-colors shadow-sm self-start sm:self-auto">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nueva Investigación
+                </button>
+            </div>
+
+            <!-- Lista de Investigaciones -->
+            <div id="research-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Investigación 1 -->
+                <article class="research-card bg-white rounded-2xl p-7 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-steelblue-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span data-editable="true">En curso</span>
+                            </span>
+                            <button onclick="removeElement(this, '.research-card')" class="edit-only text-rose-500 hover:text-rose-700 p-1" title="Eliminar investigación">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-slate-900 mb-3" data-editable="true">Análisis de Modelos Predictivos y Optimización de Datos</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6" data-editable="true">
+                            Investigación centrada en evaluar algoritmos modernos para mejorar la toma de decisiones en entornos dinámicos, reduciendo el margen de error y el consumo de recursos.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-steelblue-50 text-steelblue-700 text-xs font-medium" data-editable="true">#Investigación</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-steelblue-50 text-steelblue-700 text-xs font-medium" data-editable="true">#AnálisisDeDatos</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-steelblue-50 text-steelblue-700 text-xs font-medium" data-editable="true">#Innovación</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Investigación 2 -->
+                <article class="research-card bg-white rounded-2xl p-7 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-steelblue-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                <span data-editable="true">En desarrollo</span>
+                            </span>
+                            <button onclick="removeElement(this, '.research-card')" class="edit-only text-rose-500 hover:text-rose-700 p-1" title="Eliminar investigación">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-slate-900 mb-3" data-editable="true">Guía Práctica de Herramientas Digitales para Productividad</h3>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6" data-editable="true">
+                            Recopilación y prueba de flujos de trabajo automatizados para estudiantes e investigadores que buscan documentar y publicar sus hallazgos de forma ágil.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-steelblue-50 text-steelblue-700 text-xs font-medium" data-editable="true">#Metodología</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-steelblue-50 text-steelblue-700 text-xs font-medium" data-editable="true">#Tecnología</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-steelblue-50 text-steelblue-700 text-xs font-medium" data-editable="true">#OpenKnowledge</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 5: CONTACTO & FOOTER -->
+    <footer id="contacto" class="bg-slate-900 text-slate-300 pt-16 pb-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 pb-12 border-b border-slate-800">
+                
+                <div>
+                    <div class="inline-flex items-center gap-2.5 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-steelblue-500 text-white flex items-center justify-center font-bold">
+                            <span data-editable="true">TN</span>
+                        </div>
+                        <span class="font-bold text-white text-xl" data-editable="true">Tu Nombre Completo</span>
+                    </div>
+                    <p class="text-slate-400 text-sm sm:text-base max-w-md leading-relaxed mb-6" data-editable="true">
+                        ¿Te interesa conversar sobre alguna investigación, colaborar en un proyecto o intercambiar ideas? No dudes en escribirme.
+                    </p>
+                    <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white">
+                        <i data-lucide="mail" class="w-4 h-4 text-steelblue-400"></i>
+                        <span data-editable="true" id="contact-email">tu.correo@ejemplo.com</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:items-end justify-center">
+                    <h3 class="text-white font-semibold text-base mb-4">Encuéntrame en redes</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-steelblue-500 text-slate-200 hover:text-white text-sm font-medium transition-colors">
+                            <i data-lucide="linkedin" class="w-4 h-4"></i>
+                            <span>LinkedIn</span>
+                        </a>
+                        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-steelblue-500 text-slate-200 hover:text-white text-sm font-medium transition-colors">
+                            <i data-lucide="github" class="w-4 h-4"></i>
+                            <span>GitHub</span>
+                        </a>
+                        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-steelblue-500 text-slate-200 hover:text-white text-sm font-medium transition-colors">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span>X / Twitter</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p data-editable="true">© 2026 Tu Nombre Completo. Todos los derechos reservados.</p>
+                <p>Diseñado con enfoque profesional • Azul Acero</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODALES INTERACTIVOS PARA AGREGAR CONTENIDO -->
+    <!-- ========================================== -->
+
+    <!-- Modal 1: Cambiar Fotografía -->
+    <div id="modal-photo" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Actualizar Foto de Perfil</h3>
+                <button onclick="closeModal('modal-photo')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">Pega el enlace (URL) de tu foto profesional (por ejemplo, desde LinkedIn, GitHub o Google Drive público):</p>
+            <input type="url" id="input-photo-url" placeholder="https://ejemplo.com/mi-foto.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-steelblue-500 mb-5">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-photo')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button onclick="updateProfilePhoto()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-steelblue-500 text-white hover:bg-steelblue-600">Guardar Foto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Agregar Hito a Biografía -->
+    <div id="modal-timeline" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Agregar Experiencia o Hito</h3>
+                <button onclick="closeModal('modal-timeline')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Periodo / Fecha</label>
+                    <input type="text" id="tl-date" placeholder="Ej: 2025 - Presente" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Título o Cargo</label>
+                    <input type="text" id="tl-title" placeholder="Ej: Coordinador de Proyecto" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lugar / Institución</label>
+                    <input type="text" id="tl-place" placeholder="Ej: Universidad Nacional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción de la experiencia</label>
+                    <textarea id="tl-desc" rows="3" placeholder="Cuenta brevemente qué hiciste o aprendiste..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-timeline')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button onclick="addTimelineItem()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-steelblue-500 text-white hover:bg-steelblue-600">Agregar Hito</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Agregar Logro -->
+    <div id="modal-achievement" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Agregar Nuevo Logro</h3>
+                <button onclick="closeModal('modal-achievement')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Año</label>
+                    <input type="text" id="ach-year" placeholder="Ej: 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Título del Logro</label>
+                    <input type="text" id="ach-title" placeholder="Ej: Primer Puesto en Hackathon" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Entidad que otorga</label>
+                    <input type="text" id="ach-org" placeholder="Ej: Instituto de Innovación" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción</label>
+                    <textarea id="ach-desc" rows="3" placeholder="Detalles de este reconocimiento..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-achievement')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button onclick="addAchievementItem()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-steelblue-500 text-white hover:bg-steelblue-600">Agregar Logro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Agregar Investigación -->
+    <div id="modal-research" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Agregar Investigación o Proyecto</h3>
+                <button onclick="closeModal('modal-research')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+                    <select id="res-status" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="En curso">En curso</option>
+                        <option value="En desarrollo">En desarrollo</option>
+                        <option value="Publicado">Publicado</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Título de la Investigación</label>
+                    <input type="text" id="res-title" placeholder="Ej: Estudio sobre energías limpias" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción / Resumen</label>
+                    <textarea id="res-desc" rows="3" placeholder="¿Qué estás investigando o construyendo?" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Etiquetas (separadas por coma)</label>
+                    <input type="text" id="res-tags" placeholder="Ej: Ciencia, Datos, Sostenibilidad" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-research')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button onclick="addResearchItem()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-steelblue-500 text-white hover:bg-steelblue-600">Publicar Proyecto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones (Toast) -->
+    <div id="toast-container" class="fixed top-20 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Inicializar iconos de Lucide
+        lucide.createIcons();
+
+        let isEditMode = false;
+
+        // Mostrar notificación elegante sin usar alert()
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-emerald-600' : 'bg-steelblue-600';
+            
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-white text-sm font-medium shadow-lg ${bgColor}`;
+            toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Alternar menú móvil
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Activar / Desactivar Modo Edición
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const body = document.body;
+            const toolbar = document.getElementById('edit-toolbar');
+            const btnText = document.getElementById('edit-btn-text');
+            const toggleBtn = document.getElementById('toggle-edit-btn');
+            const editables = document.querySelectorAll('[data-editable="true"]');
+
+            if (isEditMode) {
+                body.classList.add('edit-mode-active');
+                toolbar.classList.remove('hidden');
+                btnText.textContent = 'Finalizar Edición';
+                toggleBtn.classList.remove('bg-steelblue-50', 'text-steelblue-600');
+                toggleBtn.classList.add('bg-steelblue-500', 'text-white');
+                
+                editables.forEach(el => el.setAttribute('contenteditable', 'true'));
+                showToast('Modo Edición activado: haz clic en cualquier texto para editarlo.');
+            } else {
+                body.classList.remove('edit-mode-active');
+                toolbar.classList.add('hidden');
+                btnText.textContent = 'Modo Edición';
+                toggleBtn.classList.add('bg-steelblue-50', 'text-steelblue-600');
+                toggleBtn.classList.remove('bg-steelblue-500', 'text-white');
+                
+                editables.forEach(el => el.removeAttribute('contenteditable'));
+                showToast('Cambios aplicados en vista previa.', 'success');
+            }
+        }
+
+        // Control de Modales
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // Actualizar Foto de Perfil
+        function updateProfilePhoto() {
+            const url = document.getElementById('input-photo-url').value.trim();
+            if (url) {
+                document.getElementById('profile-avatar').src = url;
+                closeModal('modal-photo');
+                showToast('Fotografía actualizada correctamente.', 'success');
+            }
+        }
+
+        // Eliminar elemento
+        function removeElement(btn, selector) {
+            const item = btn.closest(selector);
+            if (item) {
+                item.remove();
+                showToast('Elemento eliminado.');
+            }
+        }
+
+        // Agregar Hito a la Línea de Tiempo
+        function addTimelineItem() {
+            const date = document.getElementById('tl-date').value.trim() || '2026';
+            const title = document.getElementById('tl-title').value.trim() || 'Nuevo Hito Profesional';
+            const place = document.getElementById('tl-place').value.trim() || 'Institución';
+            const desc = document.getElementById('tl-desc').value.trim() || 'Descripción de la experiencia.';
+
+            const container = document.getElementById('timeline-container');
+            const newItem = document.createElement('div');
+            newItem.className = 'relative pl-8 group timeline-item';
+            newItem.innerHTML = `
+                <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-steelblue-500 ring-4 ring-white shadow-sm"></span>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:border-steelblue-300 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-steelblue-50 text-steelblue-600" data-editable="true" contenteditable="${isEditMode}">${date}</span>
+                        <button onclick="removeElement(this, '.timeline-item')" class="edit-only text-rose-500 hover:text-rose-700 p-1 rounded" title="Eliminar hito">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900" data-editable="true" contenteditable="${isEditMode}">${title}</h4>
+                    <p class="text-sm font-medium text-steelblue-600 mb-2" data-editable="true" contenteditable="${isEditMode}">${place}</p>
+                    <p class="text-slate-600 text-sm leading-relaxed" data-editable="true" contenteditable="${isEditMode}">${desc}</p>
+                </div>
+            `;
+            container.prepend(newItem);
+            lucide.createIcons();
+            closeModal('modal-timeline');
+            showToast('Nuevo hito agregado a tu biografía.', 'success');
+        }
+
+        // Agregar Logro Destacado
+        function addAchievementItem() {
+            const year = document.getElementById('ach-year').value.trim() || '2026';
+            const title = document.getElementById('ach-title').value.trim() || 'Nuevo Logro';
+            const org = document.getElementById('ach-org').value.trim() || 'Organización';
+            const desc = document.getElementById('ach-desc').value.trim() || 'Descripción del reconocimiento obtenido.';
+
+            const grid = document.getElementById('achievements-grid');
+            const card = document.createElement('div');
+            card.className = 'achievement-card bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-steelblue-400 hover:shadow-md transition-all flex flex-col justify-between';
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-xl bg-steelblue-500 text-white flex items-center justify-center shadow-sm">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-steelblue-600 border border-steelblue-200" data-editable="true" contenteditable="${isEditMode}">${year}</span>
+                            <button onclick="removeElement(this, '.achievement-card')" class="edit-only text-rose-500 hover:text-rose-700 p-1" title="Eliminar logro">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2" data-editable="true" contenteditable="${isEditMode}">${title}</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed" data-editable="true" contenteditable="${isEditMode}">${desc}</p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-2 text-xs font-medium text-slate-500">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-steelblue-500"></i>
+                    <span data-editable="true" contenteditable="${isEditMode}">${org}</span>
+                </div>
+            `;
+            grid.prepend(card);
+            lucide.createIcons();
+            closeModal('modal-achievement');
+            showToast('Logro agregado correctamente.', 'success');
+        }
+
+        // Agregar Investigación
+        function addResearchItem() {
+            const status = document.getElementById('res-status').value;
+            const title = document.getElementById('res-title').value.trim() || 'Nueva Investigación';
+            const desc = document.getElementById('res-desc').value.trim() || 'Descripción del proyecto en curso.';
+            const tagsRaw = document.getElementById('res-tags').value.trim() || 'Investigación, Proyecto';
+
+            let badgeClasses = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            let dotClass = 'bg-emerald-500';
+            if (status === 'En desarrollo') {
+                badgeClasses = 'bg-amber-50 text-amber-700 border-amber-200';
+                dotClass = 'bg-amber-500';
+            } else if (status === 'Publicado') {
+                badgeClasses = 'bg-steelblue-50 text-steelblue-700 border-steelblue-200';
+                dotClass = 'bg-steelblue-500';
+            }
+
+            const tagsHTML = tagsRaw.split(',').map(t => {
+                const clean = t.trim().replace(/^#/, '');
+                return `<span class="px-2.5 py-1 rounded-lg bg-steelblue-50 text-steelblue-700 text-xs font-medium" data-editable="true" contenteditable="${isEditMode}">#${clean}</span>`;
+            }).join('');
+
+            const grid = document.getElementById('research-grid');
+            const article = document.createElement('article');
+            article.className = 'research-card bg-white rounded-2xl p-7 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-steelblue-300 transition-all flex flex-col justify-between';
+            article.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${badgeClasses}">
+                            <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
+                            <span data-editable="true" contenteditable="${isEditMode}">${status}</span>
+                        </span>
+                        <button onclick="removeElement(this, '.research-card')" class="edit-only text-rose-500 hover:text-rose-700 p-1" title="Eliminar investigación">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3" data-editable="true" contenteditable="${isEditMode}">${title}</h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6" data-editable="true" contenteditable="${isEditMode}">${desc}</p>
+                </div>
+                <div>
+                    <div class="flex flex-wrap gap-2">${tagsHTML}</div>
+                </div>
+            `;
+            grid.prepend(article);
+            lucide.createIcons();
+            closeModal('modal-research');
+            showToast('Investigación publicada en la página.', 'success');
+        }
+
+        // Exportar y Descargar el archivo HTML limpio con todos los cambios hechos
+        function downloadUpdatedHTML() {
+            // Clonar el documento actual para limpiarlo antes de exportar
+            const clone = document.documentElement.cloneNode(true);
+            
+            // Quitar clases y atributos de edición del clon
+            const cloneBody = clone.querySelector('body');
+            cloneBody.classList.remove('edit-mode-active');
+            
+            const cloneToolbar = clone.querySelector('#edit-toolbar');
+            if (cloneToolbar) cloneToolbar.classList.add('hidden');
+            
+            const cloneBtnText = clone.querySelector('#edit-btn-text');
+            if (cloneBtnText) cloneBtnText.textContent = 'Modo Edición';
+            
+            const cloneToggleBtn = clone.querySelector('#toggle-edit-btn');
+            if (cloneToggleBtn) {
+                cloneToggleBtn.classList.add('bg-steelblue-50', 'text-steelblue-600');
+                cloneToggleBtn.classList.remove('bg-steelblue-500', 'text-white');
+            }
+
+            clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+            const toastContainer = clone.querySelector('#toast-container');
+            if (toastContainer) toastContainer.innerHTML = '';
+
+            // Generar el archivo descargable
+            const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('¡Archivo index.html descargado con todos tus cambios!', 'success');
+        }
+    </script>
+</body>
+</html>
